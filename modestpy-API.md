@@ -55,17 +55,15 @@ Exemplary estimation using customized settings:
 >>> err, res = session.validate()
 ```
 
-If number of learning periods is more than 1, the estimated parameters can be calculated as average from all learning periods (default) or the best, i.e. with the lowest root mean square error. Use best estimates with caution as you can get an overfitted model. On the other hand, average parameters sometimes perform worse on unforseen data than best parameters. Average/best parameters can be specified explicitly:
+If number of learning periods is more than 1, the estimated parameters can be calculated as average from all learning periods (default) or the best, i.e. with the lowest root mean square error. Use best estimates with caution as you can get an overfitted model. On the other hand, average parameters sometimes perform worse on unforseen data than best parameters. Average/best parameters can be specified explicitly and it advised to perform validation using both sets of parameters, e.g.:
 
 ```python
->>> estimates = session.estimate('avg')  # Default
+>>> estimates = session.estimate('avg')  # Default, can use also 'best' (non-default) instead of 'avg'
 >>> err, res = session.validate('avg')   # Default
-```
-or 
-```python
->>> estimates = session.estimate('best')
 >>> err, res = session.validate('best')
 ```
+
+All estimates are also saved in ``workdir`` so there is no need to call both ``estimate('avg')`` and ``estimate('best')``.
 
 ---
 **NOTES**
