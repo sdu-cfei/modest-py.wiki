@@ -34,10 +34,12 @@ By default all data from ``inp`` and ``ideal`` are used in both estimation and v
 * ``lp_frame`` (_tuple(float, float)_) - beginning and end of learning time frame
 * ``vp`` (_tuple(float, float)_) - validation period
 
-To set the maximum number of GA and PS iterations use the following arguments:
+To set the maximum number of GA and PS iterations and respective tolerances use the following arguments:
 
 * ``ga_iter`` (_int_) - maximum number of genetic algorithm iterations (AKA generations)
 * ``ps_iter`` (_int_) - maximum number of pattern search iterations
+* ``ga_tol`` (_float_) - GA tolerance (accepted error)
+* ``ps_tol`` (_float_) - PS tolerance (accepted error)
 
 Often model parameters are used to define the initial condition in the model, in example initial temperature. The initial value has to be read from the measured data which is stored in ``ideal``. You can do this with the last optional argument:
 
@@ -49,7 +51,7 @@ Exemplary estimation using customized settings:
 >>> session = Estimation(workdir, fmu_path, inp, known, est, ideal,
                          lp_n=5, lp_len=25000, lp_frame=(0, 150000),
                          vp=(150000, 215940), ic_param={'Tstart': 'T'},
-                         ga_iter=20, ps_iter=30)
+                         ga_iter=20, ps_iter=30, ga_tol=0.001, ps_tol=0.0001)
 
 >>> estimates = session.estimate()
 >>> err, res = session.validate()
@@ -87,8 +89,9 @@ All estimates are also saved in ``workdir`` so there is no need to call both ``e
 ```python
 
 def __init__(self, workdir, fmu_path, inp, known, est, ideal,
-                 lp_n=None, lp_len=None, lp_frame=None, vp=None,
-                 ic_param=None, ga_iter=None, ps_iter=None):
+             lp_n=None, lp_len=None, lp_frame=None, vp=None,
+             ic_param=None, ga_iter=None, ga_tol=None,
+             ps_iter=None, ps_tol=None):
         """
         Constructor.
 
@@ -130,8 +133,12 @@ def __init__(self, workdir, fmu_path, inp, known, est, ideal,
             Mapping between model parameters used for IC and variables from ``ideal``
         ga_iter: int or None
             Maximum number of GA iterations (generations). If 0, GA is switched off. Default: 50.
+        ga_tol: float or None
+            GA tolerance (accepted error)
         ps_iter: int or None
             Maximum number of PS iterations. If 0, PS is switched off. Default: 50.
+        ps_tol: float or None
+            PS tolerance (accepted error)
         """
 ```
 
