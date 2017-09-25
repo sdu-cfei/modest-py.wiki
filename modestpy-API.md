@@ -90,8 +90,9 @@ All estimates are also saved in ``workdir`` so there is no need to call both ``e
 
 def __init__(self, workdir, fmu_path, inp, known, est, ideal,
              lp_n=None, lp_len=None, lp_frame=None, vp=None,
-             ic_param=None, ga_iter=None, ga_tol=None,
-             ps_iter=None, ps_tol=None):
+             ic_param=None, ga_pop=None, ga_iter=None, ga_tol=None,
+             ps_iter=None, ps_tol=None, opts=None, seed=None,
+             ftype='RMSE', lhs=False):
         """
         Constructor.
 
@@ -104,6 +105,10 @@ def __init__(self, workdir, fmu_path, inp, known, est, ideal,
         Guess value of estimated parameters is taken into account only
         if GA is switched of, i.e. ``ga_iter = 0``. Otherwise, GA
         selects random guesses itself.
+
+        The parameter ``seed`` can be used to control the randomness
+        of the GA, e.g. to make the result repetitive.Check ``random.seed()``
+        from the ``random`` package if you don't know how random seeds work.
 
         Parameters:
         -----------
@@ -131,6 +136,8 @@ def __init__(self, workdir, fmu_path, inp, known, est, ideal,
             Validation period, entire data set if ``None``
         ic_param: dict(str, str) or None
             Mapping between model parameters used for IC and variables from ``ideal``
+        ga_pop: int or None
+            GA population size, if None ``ga_pop`` is chosen automatically based on the number of parameters
         ga_iter: int or None
             Maximum number of GA iterations (generations). If 0, GA is switched off. Default: 50.
         ga_tol: float or None
@@ -139,13 +146,21 @@ def __init__(self, workdir, fmu_path, inp, known, est, ideal,
             Maximum number of PS iterations. If 0, PS is switched off. Default: 50.
         ps_tol: float or None
             PS tolerance (accepted error)
+        opts: dict or None
+            Additional options to be passed to the FMI model (e.g. solver tolerance)
+        seed: None or int
+            Random number seed. If None, current time or OS specific randomness is used.
+        ftype: string
+            Cost function type. Currently 'NRMSE' (advised for multi-objective estimation) or 'RMSE'.
+        lhs: bool
+            If True, initial guess is chosen using Lating Hypercube Sampling
         """
 ```
 
 ## Estimation
 
 ```python
-def estimate(self, get_type='avg'):
+    def estimate(self, get_type='best'):
         """
         Estimates parameters using the previously defined settings.
 
@@ -165,7 +180,7 @@ def estimate(self, get_type='avg'):
 
         Parameters
         ----------
-        get_type: str, default 'avg'
+        get_type: str, default 'best'
             Type of returned estimates: 'avg' or 'best'
 
         Returns
@@ -177,7 +192,7 @@ def estimate(self, get_type='avg'):
 ## Validation
 
 ```python
-def validate(self, use_type='avg'):
+    def validate(self, use_type='best'):
         """
         Performs a simulation with estimated parameters (average or best) 
         for the previously selected validation period.
@@ -189,8 +204,8 @@ def validate(self, use_type='avg'):
 
         Returns
         -------
-        float
-            Validation error
+        dict
+            Validation error, keys: 'tot', '<var1>', '<var2>', ...
         pandas.DataFrame
             Simulation result
         """
